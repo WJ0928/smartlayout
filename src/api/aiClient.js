@@ -2,54 +2,64 @@
  * AI 客户端封装 - 支持 OpenAI 兼容接口（OpenAI、DeepSeek 等）
  */
 
-// CORS 代理列表（用于解决浏览器跨域问题）
-const CORS_PROXIES = [
-  'https://corsproxy.io/?',
-  'https://api.allorigins.win/raw?url=',
-];
+/**
+ * 检测是否在 Vercel 部署环境
+ */
+function isVercelDeployment() {
+  return window.location.hostname.includes('vercel.app') ||
+         window.location.hostname !== 'localhost';
+}
 
 /**
- * 使用 CORS 代理发送请求
+ * 通过本地代理发送请求（解决 CORS 问题）
  */
-async function fetchWithCorsProxy(url, options, maxRetries = 2) {
-  let lastError = null;
+async function fetchViaProxy(targetUrl, options) {
+  const proxyUrl = '/api/proxy';
 
-  // 首先尝试直接请求
-  try {
-    const response = await fetch(url, {
-      ...options,
-      mode: 'cors',
-    });
-    if (response.ok) {
-      return response;
-    }
-  } catch (err) {
-    lastError = err;
-    console.log('直接请求失败，尝试使用 CORS 代理...');
+  const response = await fetch(proxyUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      url: targetUrl,
+      method: options.method || 'POST',
+      headers: options.headers,
+      body: options.body ? JSON.parse(options.body) : undefined,
+    }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.message || `代理请求失败: ${response.status}`);
   }
 
-  // 尝试使用 CORS 代理
-  for (let i = 0; i < Math.min(maxRetries, CORS_PROXIES.length); i++) {
-    const proxy = CORS_PROXIES[i];
-    const proxyUrl = proxy + encodeURIComponent(url);
+  return response;
+}
 
-    try {
-      console.log(`尝试 CORS 代理 ${i + 1}: ${proxy}`);
-      const response = await fetch(proxyUrl, {
-        ...options,
-        mode: 'cors',
-      });
-      if (response.ok) {
-        console.log('CORS 代理请求成功');
-        return response;
-      }
-    } catch (err) {
-      lastError = err;
-      console.log(`CORS 代理 ${i + 1} 失败:`, err.message);
-    }
+/**
+ * 智能请求发送（自动选择直连或代理）
+ */
+async function smartFetch(url, options) {
+  // 如果在 Vercel 部署环境，使用代理
+  if (isVercelDeployment()) {
+    console.log('使用 Vercel 代理发送请求...');
+    return fetchViaProxy(url, options);
   }
 
-  throw lastError || new Error('所有请求尝试均失败');
+  // 本地开发环境，直接请求
+  console.log('本地环境，直接发送请求...');
+  const response = await fetch(url, {
+    ...options,
+    mode: 'cors',
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.error?.message || error.message || `请求失败: ${response.status}`);
+  }
+
+  return response;
 }
 
 /**
@@ -85,7 +95,7 @@ export async function generateLayout(text, style, settings, customPrompt) {
   });
 
   try {
-    const response = await fetchWithCorsProxy(url, {
+    const response = await smartFetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -93,12 +103,6 @@ export async function generateLayout(text, style, settings, customPrompt) {
       },
       body,
     });
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      const errorMsg = error.error?.message || error.message || `API 请求失败: ${response.status}`;
-      throw new Error(errorMsg);
-    }
 
     const data = await response.json();
     let html = data.choices[0]?.message?.content || '';
@@ -156,7 +160,7 @@ ${text}`;
   });
 
   try {
-    const response = await fetchWithCorsProxy(url, {
+    const response = await smartFetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -164,12 +168,6 @@ ${text}`;
       },
       body,
     });
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      const errorMsg = error.error?.message || error.message || `API 请求失败: ${response.status}`;
-      throw new Error(errorMsg);
-    }
 
     const data = await response.json();
     const content = data.choices[0]?.message?.content || '';
