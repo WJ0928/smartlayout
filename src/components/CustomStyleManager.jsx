@@ -36,88 +36,139 @@ function CustomStyleManager({ customStyles, onAdd, onUpdate, onDelete }) {
 
     let stylePrompt = '';
 
-    // 根据关键词匹配不同的排版风格
+    // 根据关键词匹配不同的排版风格 - 优化版：确保内容完整 + 微信兼容
     if (lowerDesc.includes('简约') || lowerDesc.includes('简洁') || lowerDesc.includes('极简')) {
       stylePrompt = `你是一位专业的排版专家。请将用户提供的文本转换为简洁优雅的 HTML 排版。
 
-排版要求：
-1. 整体风格：简约、留白充足、干净清爽
-2. 字体：使用系统默认无衬线字体，主标题 24px，正文 16px
-3. 颜色：主色调为深灰 #333，次要文字 #666，背景纯白
-4. 间距：段落间距适中，标题与正文有明显间隔
-5. 强调：使用细线或浅色背景区分重点内容
-6. 图片位置：根据内容自然插入配图，图片居中，宽度不超过 80%
-7. 不使用复杂装饰，保持页面整洁
+【重要规则】
+1. 必须保留原文的**所有内容**，不能省略、删减或截断任何文字
+2. 所有样式必须使用**内联CSS**（style属性），绝对不能使用<style>标签或外部CSS
+3. 确保输出的HTML可以直接粘贴到微信公众号编辑器并保持样式
 
-请直接输出 HTML 代码，不要包含 CSS 样式（使用内联样式）。`;
+【排版要求】
+- 整体容器：max-width:100%;padding:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fff
+- 主标题：font-size:24px;font-weight:300;color:#000;margin:24px 0;letter-spacing:1px
+- 副标题：font-size:18px;color:#333;margin:20px 0 12px;font-weight:500
+- 正文：font-size:15px;line-height:1.9;color:#333;margin:12px 0
+- 引用块：border-left:2px solid #333;padding:12px 20px;background:#fafafa;margin:16px 0
+- 重点内容：<strong style="font-weight:600">
+- 整体风格：大量留白，干净清爽，无复杂装饰
+
+【图片占位】
+- 在适当位置插入 <img src="图片URL" style="width:100%;margin:20px 0;" />
+
+【输出格式】
+- 只输出HTML代码，不要任何解释或markdown代码块标记`;
     } else if (lowerDesc.includes('科技') || lowerDesc.includes('科技感') || lowerDesc.includes('现代')) {
       stylePrompt = `你是一位专业的排版专家。请将用户提供的文本转换为现代科技风格的 HTML 排版。
 
-排版要求：
-1. 整体风格：科技感、现代、专业
-2. 字体：使用系统默认无衬线字体，主标题加粗
-3. 邢色：主色调为深蓝 #1a365d，强调色为科技蓝 #3182ce，背景浅灰 #f7fafc
-4. 卡片式布局：内容使用圆角卡片包裹，带有轻微阴影
-5. 数据和数字使用醒目颜色突出
-6. 图片位置：根据内容插入配图，图片使用圆角效果
-7. 适当使用渐变背景和分隔线
+【重要规则】
+1. 必须保留原文的**所有内容**，不能省略、删减或截断任何文字
+2. 所有样式必须使用**内联CSS**（style属性），绝对不能使用<style>标签或外部CSS
+3. 确保输出的HTML可以直接粘贴到微信公众号编辑器并保持样式
 
-请直接输出 HTML 代码，不要包含 CSS 样式（使用内联样式）。`;
+【排版要求】
+- 整体容器：max-width:100%;padding:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f7fafc
+- 主标题：font-size:24px;font-weight:bold;color:#1a365d;margin:20px 0
+- 副标题：font-size:18px;color:#2c5282;margin:20px 0 12px;font-weight:600
+- 正文：font-size:15px;line-height:1.8;color:#2d3748;margin:12px 0
+- 重点数字/数据：color:#3182ce;font-weight:600
+- 卡片效果：border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:16px 0;background:#fff
+- 引用块：border-left:3px solid #3182ce;padding:12px 16px;background:#ebf8ff;margin:16px 0
+
+【图片占位】
+- 在适当位置插入 <img src="图片URL" style="width:100%;margin:16px 0;border-radius:8px;" />
+
+【输出格式】
+- 只输出HTML代码，不要任何解释或markdown代码块标记`;
     } else if (lowerDesc.includes('文艺') || lowerDesc.includes('文艺风') || lowerDesc.includes('清新')) {
       stylePrompt = `你是一位专业的排版专家。请将用户提供的文本转换为文艺清新风格的 HTML 排版。
 
-排版要求：
-1. 整体风格：文艺、清新、温暖
-2. 字体：使用衬线字体作为标题，正文使用无衬线字体
-3. 邢色：主色调为暖灰 #4a5568，强调色为淡粉 #ed8936 或浅绿 #68d391，背景米白 #fffbeb
-4. 引用内容使用特殊样式，如左边框或斜体
-5. 标题使用装饰性元素，如小图标或分割线
-6. 图片位置：根据内容自然插入配图，图片可以略微倾斜或带有柔和边框
-7. 整体氛围温馨舒适
+【重要规则】
+1. 必须保留原文的**所有内容**，不能省略、删减或截断任何文字
+2. 所有样式必须使用**内联CSS**（style属性），绝对不能使用<style>标签或外部CSS
+3. 确保输出的HTML可以直接粘贴到微信公众号编辑器并保持样式
 
-请直接输出 HTML 代码，不要包含 CSS 样式（使用内联样式）。`;
+【排版要求】
+- 整体容器：max-width:100%;padding:20px;font-family:Georgia,"Times New Roman",serif;background:#fffbeb
+- 主标题：font-size:24px;font-weight:normal;color:#4a5568;margin:20px 0;text-align:center
+- 副标题：font-size:18px;color:#718096;margin:20px 0 12px;font-style:italic
+- 正文：font-size:15px;line-height:1.9;color:#4a5568;margin:12px 0
+- 引用块：border-left:3px solid #ed8936;padding:12px 16px;background:#fffaf0;margin:16px 0;font-style:italic
+- 重点内容：<strong style="color:#ed8936;font-weight:600">
+- 分隔线：<div style="width:40px;height:1px;background:#ed8936;margin:20px auto;"></div>
+
+【图片占位】
+- 在适当位置插入 <img src="图片URL" style="width:100%;margin:16px 0;border-radius:4px;" />
+
+【输出格式】
+- 只输出HTML代码，不要任何解释或markdown代码块标记`;
     } else if (lowerDesc.includes('商务') || lowerDesc.includes('正式') || lowerDesc.includes('企业')) {
       stylePrompt = `你是一位专业的排版专家。请将用户提供的文本转换为商务正式风格的 HTML 排版。
 
-排版要求：
-1. 整体风格：正式、专业、权威
-2. 字体：使用系统默认无衬线字体，标题加粗
-3. 颜色：主色调为深蓝 #2c5282 或深灰 #2d3748，背景纯白
-4. 清晰的层级结构：大标题、小标题、正文分明
-5. 重点内容使用加粗或深色背景突出
-6. 图片位置：根据内容插入配图，图片居中对齐，宽度适中
-7. 整体布局规整，适合正式场合
+【重要规则】
+1. 必须保留原文的**所有内容**，不能省略、删减或截断任何文字
+2. 所有样式必须使用**内联CSS**（style属性），绝对不能使用<style>标签或外部CSS
+3. 确保输出的HTML可以直接粘贴到微信公众号编辑器并保持样式
 
-请直接输出 HTML 代码，不要包含 CSS 样式（使用内联样式）。`;
+【排版要求】
+- 整体容器：max-width:100%;padding:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fff
+- 主标题：font-size:22px;font-weight:bold;color:#2c5282;margin:20px 0;border-bottom:2px solid #2c5282;padding-bottom:8px
+- 副标题：font-size:17px;color:#2d3748;margin:20px 0 12px;font-weight:600
+- 正文：font-size:15px;line-height:1.8;color:#2d3748;margin:12px 0
+- 引用块：border-left:4px solid #2c5282;padding:12px 16px;background:#f7fafc;margin:16px 0
+- 重点内容：<strong style="color:#2c5282;font-weight:600">
+
+【图片占位】
+- 在适当位置插入 <img src="图片URL" style="width:100%;margin:16px 0;" />
+
+【输出格式】
+- 只输出HTML代码，不要任何解释或markdown代码块标记`;
     } else if (lowerDesc.includes('活泼') || lowerDesc.includes('年轻') || lowerDesc.includes('活力')) {
       stylePrompt = `你是一位专业的排版专家。请将用户提供的文本转换为活泼年轻风格的 HTML 排版。
 
-排版要求：
-1. 整体风格：活泼、年轻、有活力
-2. 字体：使用圆润的无衬线字体，标题可以加粗
-3. 颜色：使用明亮活泼的颜色，如橙色 #f6ad55、青色 #4fd1c5、背景浅色 #fff5f5
-4. 适当使用表情符号或小图标点缀
-5. 重点内容使用彩色标签或高亮背景
-6. 图片位置：根据内容插入配图，图片可以使用圆角或阴影效果
-7. 整体氛围轻松愉快
+【重要规则】
+1. 必须保留原文的**所有内容**，不能省略、删减或截断任何文字
+2. 所有样式必须使用**内联CSS**（style属性），绝对不能使用<style>标签或外部CSS
+3. 确保输出的HTML可以直接粘贴到微信公众号编辑器并保持样式
 
-请直接输出 HTML 代码，不要包含 CSS 样式（使用内联样式）。`;
+【排版要求】
+- 整体容器：max-width:100%;padding:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fff5f5
+- 主标题：font-size:24px;font-weight:bold;color:#f6ad55;margin:20px 0;text-align:center
+- 副标题：font-size:18px;color:#4fd1c5;margin:20px 0 12px;font-weight:600
+- 正文：font-size:15px;line-height:1.8;color:#4a5568;margin:12px 0
+- 引用块：border-left:4px solid #4fd1c5;padding:12px 16px;background:#ffffff;margin:16px 0;border-radius:0 8px 8px 0
+- 重点内容：<strong style="color:#f6ad55;font-weight:600">
+- 彩色标签：display:inline-block;padding:2px 8px;background:#fed7d7;color:#c53030;border-radius:4px;font-size:13px
+
+【图片占位】
+- 在适当位置插入 <img src="图片URL" style="width:100%;margin:16px 0;border-radius:12px;" />
+
+【输出格式】
+- 只输出HTML代码，不要任何解释或markdown代码块标记`;
     } else {
       // 默认风格：根据用户描述生成通用 Prompt
       stylePrompt = `你是一位专业的排版专家。请将用户提供的文本转换为精美的 HTML 排版。
 
 用户期望的风格：${description}
 
-排版要求：
-1. 根据用户描述的风格特点进行排版设计
-2. 字体：使用系统默认字体，标题和正文有明显区分
-3. 颜色：选择符合风格特点的配色方案
-4. 间距：段落之间有适当间隔，阅读舒适
-5. 重点内容适当突出显示
-6. 图片位置：根据内容自然插入配图，图片居中，宽度适中
-7. 整体风格与用户描述一致
+【重要规则】
+1. 必须保留原文的**所有内容**，不能省略、删减或截断任何文字
+2. 所有样式必须使用**内联CSS**（style属性），绝对不能使用<style>标签或外部CSS
+3. 确保输出的HTML可以直接粘贴到微信公众号编辑器并保持样式
 
-请直接输出 HTML 代码，不要包含 CSS 样式（使用内联样式）。`;
+【排版要求】
+- 根据用户描述的风格特点进行排版设计
+- 使用系统默认字体，标题和正文有明显区分
+- 选择符合风格特点的配色方案
+- 段落之间有适当间隔，阅读舒适
+- 重点内容适当突出显示
+
+【图片占位】
+- 在适当位置插入 <img src="图片URL" style="width:100%;margin:16px 0;" />
+
+【输出格式】
+- 只输出HTML代码，不要任何解释或markdown代码块标记`;
     }
 
     return { name, prompt: stylePrompt };
